@@ -1,0 +1,29 @@
+services:
+  glimp-goaffpro-mcp:
+    build:
+      context: /vol1/1000/docker/glimp-goaffpro-mcp
+      dockerfile: Dockerfile
+    image: glimp-goaffpro-mcp:latest
+    container_name: glimp-goaffpro-mcp
+    user: "1000:1001"
+    restart: unless-stopped
+    mem_limit: 256m
+    env_file:
+      - .env
+    environment:
+      - TZ=Europe/Amsterdam
+      - HOST=0.0.0.0
+      - PORT=8766
+      - DATA_DIR=/app/data
+      - PUBLIC_BASE_URL=https://inas.tail9c24f7.ts.net/goaffpro
+      - ENABLE_WRITES=true
+    ports:
+      - "127.0.0.1:8766:8766"
+    volumes:
+      - "/vol1/1000/docker/glimp-goaffpro-mcp/data:/app/data"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8766/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
