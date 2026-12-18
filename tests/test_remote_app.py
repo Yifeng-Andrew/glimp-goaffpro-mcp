@@ -184,6 +184,8 @@ def test_remote_write_mode_tools_allowlist_and_audit(tmp_path, monkeypatch):
         write_allowlist_ids=frozenset({101}),
     )
     mcp = create_remote_mcp(cfg, mock_transport=_mock_transport())
+    assert "read-write mode" in (mcp.instructions or "")
+    assert "4 write tools" in (mcp.instructions or "")
     tools = asyncio.run(mcp.list_tools())
     names = {t.name for t in tools}
     assert names == EXPECTED_TOOLS | {

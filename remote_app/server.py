@@ -175,16 +175,36 @@ def create_remote_mcp(
         )
     )
 
-    mcp = FastMCP(
-        name="Glimp GoAffPro",
-        instructions=(
+    if cfg.enable_writes:
+        scope_note = (
+            f" Writes are currently restricted to allowlisted affiliate IDs: {sorted(cfg.write_allowlist_ids)}."
+            if cfg.write_allowlist_ids is not None
+            else " Writes are enabled for all affiliates."
+        )
+        server_instructions = (
+            "Glimp GoAffPro MCP server (read-write mode). Exposes 10 read-only query tools and 4 write tools "
+            "(assign_referral_coupon, remove_referral_coupon, change_coach_tag, set_coach_status)."
+            f"{scope_note} "
+            "All write tools support dry_run=True to preview changes before mutating GoAffPro and write non-PII audit logs. "
+            "set_coach_status only transitions between pending and approved (approving may send a GoAffPro notification email). "
+            "No local file downloads are performed; image URLs returned by get_coach_assets and get_coach_application "
+            "are validated HTTPS CDN links that the user can download directly. "
+            "Not all affiliates are coaches; verify eligibility and website_consent separately. "
+            "For list_recently_approved_coaches, follow next_offset even if a page has zero matches."
+        )
+    else:
+        server_instructions = (
             "Read-only Glimp GoAffPro MCP server. All 10 tools are strictly read-only. "
             "No local file downloads or upstream GoAffPro writes are performed; "
             "image URLs returned by get_coach_assets and get_coach_application are validated HTTPS CDN links "
             "that can be downloaded directly by the user. "
             "Not all affiliates are coaches; verify eligibility and website_consent separately. "
             "For list_recently_approved_coaches, follow next_offset even if a page has zero matches."
-        ),
+        )
+
+    mcp = FastMCP(
+        name="Glimp GoAffPro",
+        instructions=server_instructions,
         auth_server_provider=oauth_provider,
         auth=AuthSettings(
             issuer_url=AnyHttpUrl(cfg.public_base_url),
